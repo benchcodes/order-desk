@@ -51,5 +51,12 @@ src/
 
 - Counters reset automatically when the calendar day changes. To clear them
   early, use the Reset link on each card.
+- Counts are written to `localStorage` the moment you tap + or −, so closing the
+  page right after a tap cannot lose them.
+- Multiple tabs stay in sync; a second tab can no longer roll a newer count back.
+- The dev server is pinned to `http://localhost:5173` (`strictPort: true`).
+  Browsers store data per address, so open the app from that exact address,
+  in the same browser, every time. A different port, `127.0.0.1` instead of
+  `localhost`, another browser, or a private window starts with empty counts.
 - To clear everything, including the timer, remove the `orderdesk.*` keys from
   the browser's local storage and reload.
