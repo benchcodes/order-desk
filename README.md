@@ -11,8 +11,8 @@ No tabs, no lists, no customer data. Just a simple personal tracker.
 ## Features
 
 - Timer keeps running if you reload or switch tabs.
-- Order and dispute counters save automatically and reset at the start of a new
-  day. Each card also has a **Reset** link.
+- Order and dispute counters save automatically and keep their value until you
+  clear them. Nothing resets at midnight. Each card has a **Reset** link.
 - Minus is disabled at 0, so counters never go negative.
 - Dark theme by default with soft indigo and rose accents.
 - Responsive layout: large touch targets on phones and a centered card stack on
@@ -49,8 +49,8 @@ src/
 
 ## Notes
 
-- Counters reset automatically when the calendar day changes. To clear them
-  early, use the Reset link on each card.
+- Counts never reset on their own, including when the clock passes midnight.
+  To clear a count, use the Reset link on its card.
 - Counts are written to `localStorage` the moment you tap + or −, so closing the
   page right after a tap cannot lose them.
 - Multiple tabs stay in sync; a second tab can no longer roll a newer count back.

@@ -25,7 +25,7 @@ export default function CounterCard({
             <h2 className="card-title" id={`${kind}-title`}>
               {title}
             </h2>
-            <p className="card-sub">Tap − or + to update today's count.</p>
+            <p className="card-sub">Tap − or + to update the count.</p>
           </div>
         </div>
         <button
@@ -51,7 +51,7 @@ export default function CounterCard({
 
         <div className="counter-value" aria-live="polite">
           <span className="counter-number">{value}</span>
-          <span className="counter-unit">today</span>
+          <span className="counter-unit">total</span>
         </div>
 
         <button

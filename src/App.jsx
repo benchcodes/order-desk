@@ -6,12 +6,12 @@ import {
   IconLogo,
   IconOrders,
 } from './components/Icons'
-import { useDailyCounter } from './hooks/useDailyCounter'
+import { useCounter } from './hooks/useCounter'
 import { formatDate } from './lib/format'
 
 export default function App() {
-  const orders = useDailyCounter('orderdesk.orders.count.v1')
-  const disputes = useDailyCounter('orderdesk.disputes.count.v1')
+  const orders = useCounter('orderdesk.orders.count.v1')
+  const disputes = useCounter('orderdesk.disputes.count.v1')
 
   return (
     <div className="app">
