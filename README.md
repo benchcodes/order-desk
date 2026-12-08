@@ -1,18 +1,21 @@
 # OrderDesk — Personal Tracker
 
-A single-page React tracker with three things, stacked top to bottom:
+A single-page React tracker with a timer and activity counters, stacked top to bottom:
 
 1. **Timer** — start, pause, reset.
 2. **Orders** — a big counter with minus and plus buttons.
 3. **Disputes** — another counter with minus and plus buttons.
+4. **Emails Followed Up** — a counter for email follow-ups.
+5. **Updated Orders** — independent Success and Failed counters.
 
 No tabs, no lists, no customer data. Just a simple personal tracker.
 
 ## Features
 
 - Timer keeps running if you reload or switch tabs.
-- Order and dispute counters save automatically and keep their value until you
-  clear them. Nothing resets at midnight. Each card has a **Reset** link.
+- All counters save automatically and keep their value until you clear them.
+  Nothing resets at midnight. Each counter card has a **Reset** link; the
+  Updated Orders card resets both outcome counts together.
 - Minus is disabled at 0, so counters never go negative.
 - Dark theme by default with soft indigo and rose accents.
 - Responsive layout: large touch targets on phones and a centered card stack on

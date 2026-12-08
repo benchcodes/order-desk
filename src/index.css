@@ -210,6 +210,11 @@ button {
   background: rgba(244, 63, 94, 0.14);
 }
 
+.tone-cyan {
+  color: #67e8f9;
+  background: rgba(6, 182, 212, 0.14);
+}
+
 .eyebrow {
   margin-bottom: 2px;
   color: var(--muted);
@@ -408,6 +413,11 @@ button {
   border-color: rgba(244, 63, 94, 0.24);
 }
 
+.counter-emails {
+  background: linear-gradient(155deg, #102027 0%, #0d1720 100%);
+  border-color: rgba(6, 182, 212, 0.24);
+}
+
 .counter-body {
   display: flex;
   align-items: center;
@@ -470,6 +480,11 @@ button {
   box-shadow: 0 16px 30px -14px rgba(225, 29, 72, 0.6);
 }
 
+.counter-emails .counter-plus {
+  background: linear-gradient(135deg, #22d3ee, #0891b2);
+  box-shadow: 0 16px 30px -14px rgba(8, 145, 178, 0.55);
+}
+
 .counter-disputes .counter-minus:hover:not(:disabled) {
   color: #fda4af;
   background: rgba(244, 63, 94, 0.12);
@@ -500,6 +515,10 @@ button {
   color: #fb7185;
 }
 
+.counter-emails .counter-number {
+  color: #67e8f9;
+}
+
 .counter-unit {
   margin-top: 5px;
   color: var(--muted-2);
@@ -507,6 +526,105 @@ button {
   font-weight: 650;
   letter-spacing: 0.13em;
   text-transform: uppercase;
+}
+
+.updated-orders-card {
+  padding: 22px 24px 24px;
+  background: linear-gradient(155deg, #141a24 0%, #0e1520 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.updated-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.updated-outcome {
+  min-width: 0;
+  padding: 14px;
+  background: rgba(7, 11, 20, 0.45);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.updated-outcome-label {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.updated-outcome-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.updated-outcome-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--text-2);
+  background: #0b1322;
+  border: 1px solid #223055;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.updated-outcome-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: #131d31;
+  transform: translateY(-1px);
+}
+
+.updated-outcome-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.updated-outcome-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.updated-outcome-plus {
+  color: #fff;
+  background: #15803d;
+  border-color: transparent;
+}
+
+.updated-outcome-plus:hover:not(:disabled) {
+  background: #16a34a;
+}
+
+.updated-outcome-value {
+  min-width: 44px;
+  color: var(--text);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.updated-outcome-success .updated-outcome-value {
+  color: #4ade80;
+}
+
+.updated-outcome-failed .updated-outcome-value {
+  color: #fb7185;
 }
 
 .save-note {
@@ -588,6 +706,32 @@ button {
 
   .counter-card {
     padding: 18px 16px 22px;
+  }
+
+  .updated-orders-card {
+    padding: 18px 16px 20px;
+  }
+
+  .updated-outcomes {
+    gap: 10px;
+  }
+
+  .updated-outcome {
+    padding: 12px 8px;
+  }
+
+  .updated-outcome-controls {
+    gap: 6px;
+  }
+
+  .updated-outcome-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .updated-outcome-value {
+    min-width: 36px;
+    font-size: 32px;
   }
 
   .counter-body {

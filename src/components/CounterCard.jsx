@@ -9,6 +9,8 @@ export default function CounterCard({
   onReset,
 }) {
   const isOrders = kind === 'orders'
+  const toneClass =
+    kind === 'orders' ? 'tone-indigo' : kind === 'emails' ? 'tone-cyan' : 'tone-rose'
 
   return (
     <section
@@ -17,9 +19,7 @@ export default function CounterCard({
     >
       <div className="card-head">
         <div className="card-heading">
-          <span className={`icon-badge ${isOrders ? 'tone-indigo' : 'tone-rose'}`}>
-            {icon}
-          </span>
+          <span className={`icon-badge ${toneClass}`}>{icon}</span>
           <div>
             <p className="eyebrow">{isOrders ? 'Count' : 'Count'}</p>
             <h2 className="card-title" id={`${kind}-title`}>
