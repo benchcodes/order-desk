@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import {
   getDefaultBinding,
   getShortcut,
@@ -37,12 +37,15 @@ function dropConflicts(overrides, id, binding) {
 
 export function useHotkeyBindings() {
   const [stored, setStored] = usePersistentState(STORAGE_KEY, {})
-  const overrides = readOverrides(stored)
+  const overrides = useMemo(() => readOverrides(stored), [stored])
 
-  const bindings = {}
-  for (const shortcut of getShortcuts()) {
-    bindings[shortcut.id] = overrides[shortcut.id] ?? getDefaultBinding(shortcut.id)
-  }
+  const bindings = useMemo(() => {
+    const next = {}
+    for (const shortcut of getShortcuts()) {
+      next[shortcut.id] = overrides[shortcut.id] ?? getDefaultBinding(shortcut.id)
+    }
+    return next
+  }, [overrides])
 
   const assign = useCallback(
     (id, rawBinding) => {

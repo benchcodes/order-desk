@@ -15,7 +15,7 @@ import { useHotkeyBindings } from './hooks/useHotkeyBindings'
 import { useHotkeys } from './hooks/useHotkeys'
 import { useTimer } from './hooks/useTimer'
 import { formatDate } from './lib/format'
-import { getShortcut } from './lib/shortcuts'
+import { getShortcut, getShortcuts } from './lib/shortcuts'
 
 export default function App() {
   const orders = useCounter('orderdesk.orders.count.v1')
@@ -35,6 +35,34 @@ export default function App() {
     setRecordingId(id)
     setRecordingToken((token) => token + 1)
   }, [])
+
+  const actionHandlers = {
+    'timer-toggle': () => (timer.running ? pause() : start()),
+    'timer-reset': reset,
+    'orders-plus': () => orders.change(1),
+    'orders-minus': () => orders.change(-1),
+    'disputes-plus': () => disputes.change(1),
+    'disputes-minus': () => disputes.change(-1),
+    'emails-plus': () => emails.change(1),
+    'emails-minus': () => emails.change(-1),
+    'current-emails-plus': () => currentEmails.change(1),
+    'current-emails-minus': () => currentEmails.change(-1),
+    'help-toggle': () => {
+      const details = shortcutsRef.current
+      if (!details) return
+      details.open = !details.open
+      if (details.open) {
+        details.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      }
+    },
+  }
+
+  // Latest handlers for events that arrive outside useHotkeys (the companion
+  // extension relays hotkeys pressed in other browser tabs).
+  const actionHandlersRef = useRef(actionHandlers)
+  useEffect(() => {
+    actionHandlersRef.current = actionHandlers
+  })
 
   // Every key chip on a card is a route into the editor: catch the click at
   // the document before the button it sits in fires, open the shortcut list
@@ -61,30 +89,43 @@ export default function App() {
     return () => document.removeEventListener('click', onClick, true)
   }, [startRecording])
 
-  useHotkeys(
-    {
-      'timer-toggle': () => (timer.running ? pause() : start()),
-      'timer-reset': reset,
-      'orders-plus': () => orders.change(1),
-      'orders-minus': () => orders.change(-1),
-      'disputes-plus': () => disputes.change(1),
-      'disputes-minus': () => disputes.change(-1),
-      'emails-plus': () => emails.change(1),
-      'emails-minus': () => emails.change(-1),
-      'current-emails-plus': () => currentEmails.change(1),
-      'current-emails-minus': () => currentEmails.change(-1),
-      'help-toggle': () => {
-        const details = shortcutsRef.current
-        if (!details) return
-        details.open = !details.open
-        if (details.open) {
-          details.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-        }
-      },
-    },
-    bindings,
-    recordingId !== null,
-  )
+  // The companion Chrome extension mirrors these bindings so the same keys
+  // work while another tab is focused. `help-toggle` stays local because `?`
+  // should keep typing normally on other sites.
+  useEffect(() => {
+    const actions = getShortcuts()
+      .filter((shortcut) => shortcut.id !== 'help-toggle')
+      .map((shortcut) => ({
+        id: shortcut.id,
+        repeat: shortcut.repeat !== false,
+        binding: bindings[shortcut.id],
+      }))
+      .filter((action) => action.binding)
+
+    window.postMessage(
+      { source: 'orderdesk-app', type: 'bindings', actions },
+      window.location.origin,
+    )
+  }, [bindings])
+
+  // Actions relayed by the extension after a hotkey was pressed in another
+  // tab. Ignored while recording a new key, just like the page's own hotkeys.
+  useEffect(() => {
+    if (recordingId !== null) return undefined
+
+    function onMessage(event) {
+      if (event.source !== window || event.origin !== window.location.origin) return
+      const data = event.data
+      if (!data || data.source !== 'orderdesk-extension' || data.type !== 'action') return
+      if (typeof data.id !== 'string') return
+      actionHandlersRef.current[data.id]?.()
+    }
+
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [recordingId])
+
+  useHotkeys(actionHandlers, bindings, recordingId !== null)
 
   return (
     <div className="app">

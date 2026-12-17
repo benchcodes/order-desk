@@ -59,6 +59,36 @@ any shortcut row (or any key chip shown on a card), then press the new combo.
 - Custom bindings are saved under `orderdesk.hotkeys.v1` in `localStorage` and
   stay in sync across tabs. Keys shown on the buttons and cards update to match.
 
+### Using hotkeys from other tabs
+
+Browsers deliberately stop a web page from seeing keys pressed while you are
+in a different tab. The small companion extension in `extension/` covers that:
+it watches for your OrderDesk shortcuts on any website tab and relays them to
+the OrderDesk tab in the background, without switching you back.
+
+One-time setup in Chrome or Edge:
+
+1. Open `chrome://extensions` (or `edge://extensions`).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `extension` folder inside this
+   project.
+4. Refresh any OrderDesk tab that was already open when you installed it, then
+   click the extension's toolbar icon to see it report **Active on every tab**.
+
+How it behaves:
+
+- It uses the shortcuts currently set in OrderDesk, including any you rebind
+  later. If you reload or update the extension, refresh the OrderDesk tab.
+- It never fires while you are typing in a text field or on a focused
+  button/link, and it skips the `?` list toggle so `?` keeps typing normally
+  on other sites.
+- Uses the same exact-modifier matching as the app, so `1` will not fire on
+  `Shift+1` unless you bound it that way.
+- The toolbar popup has an on/off switch for cross-tab capture. Browser-reserved
+  combos (such as `Ctrl+W` or `Ctrl+T`) still cannot be intercepted.
+- Keep at least one OrderDesk tab open; when none is open, nothing is captured.
+  Other open OrderDesk tabs still update automatically through `localStorage`.
+
 ## Getting started
 
 ```bash
@@ -85,6 +115,7 @@ src/
   lib/          time and date formatting, shortcut definitions
   App.jsx       single-page layout
   index.css     styles and responsive rules
+extension/      Chrome/Edge companion for hotkeys in other browser tabs
 ```
 
 ## Notes

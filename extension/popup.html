@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OrderDesk Hotkeys</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <span class="mark" aria-hidden="true">OD</span>
+      <div>
+        <h1>OrderDesk Hotkeys</h1>
+        <p class="status" id="status">Checking…</p>
+      </div>
+    </header>
+
+    <label class="toggle">
+      <input type="checkbox" id="enabled" />
+      <span class="toggle-track" aria-hidden="true"></span>
+      <span class="toggle-text">Capture hotkeys in other tabs</span>
+    </label>
+
+    <p class="hint" id="hint">
+      Keep an OrderDesk tab open. Its shortcuts work from any website tab
+      without switching back.
+    </p>
+    <p class="hint muted">
+      Typing in text fields is never intercepted, and your shortcut changes in
+      OrderDesk are picked up automatically.
+    </p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

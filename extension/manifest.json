@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "OrderDesk Hotkeys",
+  "version": "1.0.0",
+  "description": "Use your OrderDesk keyboard shortcuts from any browser tab.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "OrderDesk Hotkeys",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
