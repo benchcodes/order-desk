@@ -28,7 +28,7 @@ async function refresh() {
   status.textContent = 'Waiting for OrderDesk'
   status.className = 'status wait'
   hint.textContent =
-    'Open OrderDesk in a tab. If it was already open when you installed the extension, refresh that tab.'
+    'Open OrderDesk in a tab. If it was already open when you installed or reloaded the extension, refresh that tab.'
 }
 
 toggle.addEventListener('change', async () => {

@@ -10,6 +10,18 @@ const ACTIONS_KEY = 'orderdesk.hotkeys.actions'
 const APP_TAB_KEY = 'orderdesk.hotkeys.appTabId'
 const MAX_ACTIONS = 40
 
+// State changes arrive from several tabs at once (for example a reloading
+// OrderDesk tab sends `get-state` before its page sends fresh bindings).
+// Running every state operation through one queue keeps a stale cleanup from
+// wiping bindings that were just saved.
+let stateQueue = Promise.resolve()
+
+function serialize(task) {
+  const run = stateQueue.then(task, task)
+  stateQueue = run.catch(() => {})
+  return run
+}
+
 function sanitizeActions(raw) {
   if (!Array.isArray(raw)) return []
 
@@ -85,80 +97,102 @@ async function broadcastState(state) {
   )
 }
 
-async function handleBindings(message, sender) {
-  const tabId = sender.tab && sender.tab.id
-  if (!Number.isInteger(tabId)) return { ok: false }
-
-  const actions = sanitizeActions(message.actions)
-  await chrome.storage.session.set({ [ACTIONS_KEY]: actions, [APP_TAB_KEY]: tabId })
-  const state = await readState()
-  await broadcastState(state)
-  return { ok: true }
-}
-
-async function handleGetState() {
-  const state = await readState()
-  const connected = await pingAppTab(state.appTabId)
-  if (!connected && state.appTabId !== null) {
-    await clearAppTab()
-    await broadcastState({ actions: [], enabled: state.enabled })
-  }
-  return {
-    actions: connected ? state.actions : [],
-    enabled: state.enabled,
-    connected,
-  }
-}
-
-async function handleAction(message, sender) {
-  const id = typeof message.id === 'string' ? message.id : ''
-  if (!id) return { delivered: false }
-
-  const state = await readState()
-  const fromTabId = sender.tab && sender.tab.id
-  if (state.appTabId === null || fromTabId === state.appTabId) {
-    return { delivered: false }
-  }
-  if (!state.actions.some((action) => action.id === id)) {
-    return { delivered: false }
-  }
-
-  try {
-    const response = await chrome.tabs.sendMessage(state.appTabId, {
-      type: 'orderdesk:action',
-      id,
-    })
-    return { delivered: Boolean(response && response.ok) }
-  } catch {
-    await clearAppTab()
-    await broadcastState({ actions: [], enabled: state.enabled })
-    return { delivered: false }
-  }
-}
-
-async function handleGetStatus() {
-  const state = await readState()
-  const connected = await pingAppTab(state.appTabId)
-  return {
-    enabled: state.enabled,
-    connected,
-    count: connected ? state.actions.length : 0,
-  }
-}
-
-async function handleSetEnabled(message) {
-  const enabled = Boolean(message.enabled)
-  await chrome.storage.local.set({ [ENABLED_KEY]: enabled })
-  const state = await readState()
-  await broadcastState({ actions: state.actions, enabled })
-  return { ok: true, enabled }
-}
-
-async function forgetAppTab(tabId) {
-  const state = await readState()
-  if (state.appTabId !== tabId) return
+async function clearStaleAppTab(enabled) {
   await clearAppTab()
-  await broadcastState({ actions: [], enabled: state.enabled })
+  await broadcastState({ actions: [], enabled })
+}
+
+function handleBindings(message, sender) {
+  return serialize(async () => {
+    const tabId = sender.tab && sender.tab.id
+    if (!Number.isInteger(tabId)) return { ok: false }
+
+    const actions = sanitizeActions(message.actions)
+    await chrome.storage.session.set({ [ACTIONS_KEY]: actions, [APP_TAB_KEY]: tabId })
+    const state = await readState()
+    await broadcastState(state)
+    return { ok: true }
+  })
+}
+
+function handleGetState() {
+  return serialize(async () => {
+    const state = await readState()
+    if (state.appTabId === null) {
+      return { actions: [], enabled: state.enabled, connected: false }
+    }
+
+    const connected = await pingAppTab(state.appTabId)
+    if (!connected) {
+      await clearStaleAppTab(state.enabled)
+      return { actions: [], enabled: state.enabled, connected: false }
+    }
+    return { actions: state.actions, enabled: state.enabled, connected: true }
+  })
+}
+
+function handleAction(message, sender) {
+  return serialize(async () => {
+    const id = typeof message.id === 'string' ? message.id : ''
+    if (!id) return { delivered: false }
+
+    const state = await readState()
+    const fromTabId = sender.tab && sender.tab.id
+    if (state.appTabId === null || fromTabId === state.appTabId) {
+      return { delivered: false }
+    }
+    if (!state.actions.some((action) => action.id === id)) {
+      return { delivered: false }
+    }
+
+    try {
+      const response = await chrome.tabs.sendMessage(state.appTabId, {
+        type: 'orderdesk:action',
+        id,
+      })
+      if (!response || !response.ok) {
+        await clearStaleAppTab(state.enabled)
+        return { delivered: false }
+      }
+      return { delivered: true }
+    } catch {
+      await clearStaleAppTab(state.enabled)
+      return { delivered: false }
+    }
+  })
+}
+
+function handleGetStatus() {
+  return serialize(async () => {
+    const state = await readState()
+    const connected = await pingAppTab(state.appTabId)
+    if (!connected && state.appTabId !== null) {
+      await clearStaleAppTab(state.enabled)
+    }
+    return {
+      enabled: state.enabled,
+      connected,
+      count: connected ? state.actions.length : 0,
+    }
+  })
+}
+
+function handleSetEnabled(message) {
+  return serialize(async () => {
+    const enabled = Boolean(message.enabled)
+    await chrome.storage.local.set({ [ENABLED_KEY]: enabled })
+    const state = await readState()
+    await broadcastState({ actions: state.actions, enabled })
+    return { ok: true, enabled }
+  })
+}
+
+function forgetAppTab(tabId) {
+  return serialize(async () => {
+    const state = await readState()
+    if (state.appTabId !== tabId) return
+    await clearStaleAppTab(state.enabled)
+  })
 }
 
 function respondWith(promise, sendResponse) {
@@ -202,8 +236,32 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   forgetAppTab(tabId)
 })
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === 'loading') {
-    forgetAppTab(tabId)
+// A freshly installed extension cannot inject its content scripts into tabs
+// that were already open. Attach them now so an existing OrderDesk tab
+// connects without needing a manual refresh. The content script guards
+// against running twice in the same tab.
+async function injectIntoOpenTabs() {
+  try {
+    const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] })
+    await Promise.allSettled(
+      tabs.map((tab) =>
+        Number.isInteger(tab.id)
+          ? chrome.scripting.executeScript({
+              target: { tabId: tab.id, allFrames: true },
+              files: ['content.js'],
+            })
+          : undefined,
+      ),
+    )
+  } catch {
+    // Some tabs (for example a just-closing tab) may reject injection.
   }
+}
+
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') injectIntoOpenTabs()
+})
+
+chrome.runtime.onStartup.addListener(() => {
+  injectIntoOpenTabs()
 })

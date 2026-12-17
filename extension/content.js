@@ -8,6 +8,9 @@
 // Key matching mirrors src/lib/shortcuts.js — keep the two in sync.
 
 (() => {
+  if (globalThis.__orderdeskHotkeysContentLoaded) return
+  globalThis.__orderdeskHotkeysContentLoaded = true
+
   const APP_SOURCE = 'orderdesk-app'
   const EXTENSION_SOURCE = 'orderdesk-extension'
   const MAX_ACTIONS = 40
@@ -174,7 +177,11 @@
     }
 
     if (message.type === 'orderdesk:action') {
-      if (!isAppTab || typeof message.id !== 'string') return undefined
+      if (!isAppTab || typeof message.id !== 'string') {
+        // The old OrderDesk tab navigated away; let the worker clear state.
+        sendResponse({ ok: false })
+        return undefined
+      }
       window.postMessage(
         { source: EXTENSION_SOURCE, type: 'action', id: message.id },
         window.location.origin,
@@ -184,8 +191,7 @@
     }
 
     if (message.type === 'orderdesk:ping') {
-      if (!isAppTab) return undefined
-      sendResponse({ ok: true })
+      sendResponse({ ok: isAppTab })
       return undefined
     }
 
@@ -201,4 +207,8 @@
       enabled = state.enabled !== false
     })
     .catch(() => {})
+
+  // Ask an OrderDesk page that is already open to re-send its bindings (used
+  // when the extension is installed into a tab that was loaded before it).
+  window.postMessage({ source: EXTENSION_SOURCE, type: 'hello' }, window.location.origin)
 })()

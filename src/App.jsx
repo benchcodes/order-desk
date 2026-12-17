@@ -93,19 +93,34 @@ export default function App() {
   // work while another tab is focused. `help-toggle` stays local because `?`
   // should keep typing normally on other sites.
   useEffect(() => {
-    const actions = getShortcuts()
-      .filter((shortcut) => shortcut.id !== 'help-toggle')
-      .map((shortcut) => ({
-        id: shortcut.id,
-        repeat: shortcut.repeat !== false,
-        binding: bindings[shortcut.id],
-      }))
-      .filter((action) => action.binding)
+    function postBindings() {
+      const actions = getShortcuts()
+        .filter((shortcut) => shortcut.id !== 'help-toggle')
+        .map((shortcut) => ({
+          id: shortcut.id,
+          repeat: shortcut.repeat !== false,
+          binding: bindings[shortcut.id],
+        }))
+        .filter((action) => action.binding)
 
-    window.postMessage(
-      { source: 'orderdesk-app', type: 'bindings', actions },
-      window.location.origin,
-    )
+      window.postMessage(
+        { source: 'orderdesk-app', type: 'bindings', actions },
+        window.location.origin,
+      )
+    }
+
+    // If the extension is loaded while this tab is already open, its content
+    // script announces itself and asks for the current bindings.
+    function onMessage(event) {
+      if (event.source !== window || event.origin !== window.location.origin) return
+      const data = event.data
+      if (!data || data.source !== 'orderdesk-extension' || data.type !== 'hello') return
+      postBindings()
+    }
+
+    postBindings()
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
   }, [bindings])
 
   // Actions relayed by the extension after a hotkey was pressed in another

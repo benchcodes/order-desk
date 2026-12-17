@@ -72,8 +72,9 @@ One-time setup in Chrome or Edge:
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `extension` folder inside this
    project.
-4. Refresh any OrderDesk tab that was already open when you installed it, then
-   click the extension's toolbar icon to see it report **Active on every tab**.
+4. If the OrderDesk tab was already open, the extension attaches to it
+   automatically. Click the extension's toolbar icon to see it report
+   **Active on every tab** (if it still says waiting, refresh the tab).
 
 How it behaves:
 
