@@ -90,6 +90,20 @@ How it behaves:
 - Keep at least one OrderDesk tab open; when none is open, nothing is captured.
   Other open OrderDesk tabs still update automatically through `localStorage`.
 
+### Using more than one Chrome profile
+
+Chrome keeps each profile (each signed-in account) separate, including its
+extensions and its `localStorage`. An unpacked extension loaded in one profile
+is not available in another.
+
+To use the hotkeys in another profile, switch to that profile and repeat the
+one-time setup above, choosing the same `extension` folder. You do not need to
+copy the folder or create a second copy.
+
+Counts and custom shortcut bindings are stored per profile, so each profile
+keeps its own OrderDesk data. Sharing that data across profiles would need a
+separate sync feature.
+
 ## Getting started
 
 ```bash
