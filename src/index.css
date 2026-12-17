@@ -215,6 +215,11 @@ button {
   background: rgba(6, 182, 212, 0.14);
 }
 
+.tone-emerald {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.14);
+}
+
 .eyebrow {
   margin-bottom: 2px;
   color: var(--muted);
@@ -528,103 +533,54 @@ button {
   text-transform: uppercase;
 }
 
-.updated-orders-card {
-  padding: 22px 24px 24px;
-  background: linear-gradient(155deg, #141a24 0%, #0e1520 100%);
-  border-color: rgba(148, 163, 184, 0.22);
+.counter-current-emails {
+  background: linear-gradient(155deg, #0d211d 0%, #0b1715 100%);
+  border-color: rgba(52, 211, 153, 0.26);
 }
 
-.updated-outcomes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 20px;
+.counter-current-emails .counter-plus {
+  background: linear-gradient(135deg, #34d399, #059669);
+  box-shadow: 0 16px 30px -14px rgba(5, 150, 105, 0.65);
 }
 
-.updated-outcome {
-  min-width: 0;
-  padding: 14px;
-  background: rgba(7, 11, 20, 0.45);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+.counter-current-emails .counter-minus:hover:not(:disabled) {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
-.updated-outcome-label {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.updated-outcome-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.updated-outcome-btn {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  color: var(--text-2);
-  background: #0b1322;
-  border: 1px solid #223055;
-  border-radius: 50%;
-  cursor: pointer;
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    color 0.16s ease,
-    transform 0.16s ease;
-}
-
-.updated-outcome-btn:hover:not(:disabled) {
-  color: var(--text);
-  background: #131d31;
-  transform: translateY(-1px);
-}
-
-.updated-outcome-btn:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-.updated-outcome-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.35;
-}
-
-.updated-outcome-plus {
-  color: #fff;
-  background: #15803d;
-  border-color: transparent;
-}
-
-.updated-outcome-plus:hover:not(:disabled) {
-  background: #16a34a;
-}
-
-.updated-outcome-value {
-  min-width: 44px;
-  color: var(--text);
-  font-size: 38px;
+.counter-input {
+  display: block;
+  max-width: 100%;
+  padding: 0 0 2px;
+  color: #6ee7b7;
+  font-family: inherit;
+  font-size: clamp(64px, 16vw, 88px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dashed transparent;
+  border-radius: 6px;
+  outline: none;
+  cursor: text;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
 }
 
-.updated-outcome-success .updated-outcome-value {
-  color: #4ade80;
+.counter-input:hover {
+  border-bottom-color: rgba(110, 231, 183, 0.4);
 }
 
-.updated-outcome-failed .updated-outcome-value {
-  color: #fb7185;
+.counter-input:focus,
+.counter-input:focus-visible {
+  background: rgba(52, 211, 153, 0.08);
+  border-bottom-color: rgba(110, 231, 183, 0.75);
+  outline: none;
 }
 
 .save-note {
@@ -635,8 +591,284 @@ button {
 }
 
 /* ------------------------------------------------------------------ */
+/* Keyboard hints                                                     */
+/* ------------------------------------------------------------------ */
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: -3px;
+}
+
+.keys-hint {
+  color: var(--muted-2);
+}
+
+/* Key chips on cards double as buttons that open the shortcut editor. */
+[data-shortcut] {
+  padding: 1px 2px;
+  margin: -1px -2px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+[data-shortcut] kbd {
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+[data-shortcut]:hover kbd {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.18);
+  border-color: rgba(129, 140, 248, 0.55);
+}
+
+.btn-keys kbd {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.btn-keys[data-shortcut]:hover kbd {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+/* ------------------------------------------------------------------ */
+/* Shortcut list                                                      */
+/* ------------------------------------------------------------------ */
+
+.shortcuts-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.shortcuts-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 20px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.shortcuts-summary::-webkit-details-marker {
+  display: none;
+}
+
+.shortcuts-summary:hover {
+  color: var(--text);
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.shortcuts-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.shortcuts-card[open] .shortcuts-summary {
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.shortcuts-body {
+  display: grid;
+  gap: 18px;
+  padding: 18px 20px 20px;
+}
+
+.shortcuts-group-title {
+  margin: 0 0 8px;
+  color: var(--muted-2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.shortcuts-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcut-item {
+  min-width: 0;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.shortcut-label {
+  min-width: 0;
+}
+
+.shortcut-controls {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+
+/* The whole row is the edit button, so it is an obvious target. */
+.shortcut-edit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 5px 8px;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.shortcut-edit:hover {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.shortcut-edit.is-recording,
+.shortcut-edit.is-recording:hover {
+  background: rgba(99, 102, 241, 0.08);
+  cursor: default;
+}
+
+.shortcut-edit:hover kbd {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(129, 140, 248, 0.5);
+}
+
+.shortcut-pencil {
+  flex: none;
+  color: var(--muted-2);
+  transition: color 0.15s ease;
+}
+
+.shortcut-edit:hover .shortcut-pencil {
+  color: #a5b4fc;
+}
+
+.shortcut-capture {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  color: #c7d2fe;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  background: rgba(99, 102, 241, 0.16);
+  border: 1px solid rgba(129, 140, 248, 0.6);
+  border-radius: 7px;
+  animation: capture-pulse 1.2s ease-in-out infinite;
+}
+
+.shortcut-reset {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--muted-2);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.shortcut-reset:hover {
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.14);
+}
+
+.shortcut-note,
+.shortcut-error {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.shortcut-note {
+  color: var(--muted-2);
+}
+
+.shortcut-error {
+  color: #fda4af;
+}
+
+.shortcuts-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.shortcuts-tip {
+  flex: 1 1 180px;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ */
 /* Animations                                                         */
 /* ------------------------------------------------------------------ */
+
+@keyframes capture-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+  }
+}
 
 @keyframes pulse {
   0%,
@@ -704,34 +936,12 @@ button {
     padding: 0 14px;
   }
 
+  .btn-keys {
+    display: none;
+  }
+
   .counter-card {
     padding: 18px 16px 22px;
-  }
-
-  .updated-orders-card {
-    padding: 18px 16px 20px;
-  }
-
-  .updated-outcomes {
-    gap: 10px;
-  }
-
-  .updated-outcome {
-    padding: 12px 8px;
-  }
-
-  .updated-outcome-controls {
-    gap: 6px;
-  }
-
-  .updated-outcome-btn {
-    width: 34px;
-    height: 34px;
-  }
-
-  .updated-outcome-value {
-    min-width: 36px;
-    font-size: 32px;
   }
 
   .counter-body {
@@ -748,13 +958,29 @@ button {
     min-width: 84px;
   }
 
-  .counter-number {
+  .counter-number,
+  .counter-input {
     font-size: clamp(60px, 20vw, 80px);
   }
 
   .card-sub {
     max-width: 220px;
     font-size: 11.5px;
+  }
+
+  .shortcuts-summary {
+    padding: 14px 16px;
+  }
+
+  .shortcuts-body {
+    padding: 16px 16px 18px;
+  }
+}
+
+/* Touch devices keep the shortcut editor; they only lose the inline hints. */
+@media (hover: none) and (pointer: coarse) {
+  .keys-hint {
+    display: none;
   }
 }
 

@@ -1,4 +1,7 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import CounterCard from './components/CounterCard'
+import CurrentEmailsCard from './components/CurrentEmailsCard'
+import ShortcutsCard from './components/ShortcutsCard'
 import TimerCard from './components/TimerCard'
 import {
   IconCalendar,
@@ -7,16 +10,81 @@ import {
   IconMail,
   IconOrders,
 } from './components/Icons'
-import UpdatedOrdersCard from './components/UpdatedOrdersCard'
 import { useCounter } from './hooks/useCounter'
+import { useHotkeyBindings } from './hooks/useHotkeyBindings'
+import { useHotkeys } from './hooks/useHotkeys'
+import { useTimer } from './hooks/useTimer'
 import { formatDate } from './lib/format'
+import { getShortcut } from './lib/shortcuts'
 
 export default function App() {
   const orders = useCounter('orderdesk.orders.count.v1')
   const disputes = useCounter('orderdesk.disputes.count.v1')
   const emails = useCounter('orderdesk.emails.followed-up.count.v1')
-  const updatedOrdersSuccess = useCounter('orderdesk.updated-orders.success.v1')
-  const updatedOrdersFailed = useCounter('orderdesk.updated-orders.failed.v1')
+  const currentEmails = useCounter('orderdesk.current-emails.count.v1')
+  const { timer, elapsed, start, pause, reset } = useTimer()
+  const { bindings, overrides, assign, reset: resetBinding, resetAll } =
+    useHotkeyBindings()
+  const [recordingId, setRecordingId] = useState(null)
+  const [recordingToken, setRecordingToken] = useState(0)
+  const shortcutsRef = useRef(null)
+
+  // Every new recording session gets a fresh token so an old conflict message
+  // from a previous attempt never leaks into the next one.
+  const startRecording = useCallback((id) => {
+    setRecordingId(id)
+    setRecordingToken((token) => token + 1)
+  }, [])
+
+  // Every key chip on a card is a route into the editor: catch the click at
+  // the document before the button it sits in fires, open the shortcut list
+  // and start recording that action.
+  useEffect(() => {
+    function onClick(event) {
+      if (!(event.target instanceof Element)) return
+      const chip = event.target.closest('[data-shortcut]')
+      if (!chip || !getShortcut(chip.dataset.shortcut)) return
+      if (shortcutsRef.current?.contains(chip)) return
+
+      event.preventDefault()
+      event.stopPropagation()
+
+      const details = shortcutsRef.current
+      if (details) {
+        details.open = true
+        details.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      }
+      startRecording(chip.dataset.shortcut)
+    }
+
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [startRecording])
+
+  useHotkeys(
+    {
+      'timer-toggle': () => (timer.running ? pause() : start()),
+      'timer-reset': reset,
+      'orders-plus': () => orders.change(1),
+      'orders-minus': () => orders.change(-1),
+      'disputes-plus': () => disputes.change(1),
+      'disputes-minus': () => disputes.change(-1),
+      'emails-plus': () => emails.change(1),
+      'emails-minus': () => emails.change(-1),
+      'current-emails-plus': () => currentEmails.change(1),
+      'current-emails-minus': () => currentEmails.change(-1),
+      'help-toggle': () => {
+        const details = shortcutsRef.current
+        if (!details) return
+        details.open = !details.open
+        if (details.open) {
+          details.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+        }
+      },
+    },
+    bindings,
+    recordingId !== null,
+  )
 
   return (
     <div className="app">
@@ -39,7 +107,14 @@ export default function App() {
       </header>
 
       <main className="page">
-        <TimerCard />
+        <TimerCard
+          timer={timer}
+          elapsed={elapsed}
+          start={start}
+          pause={pause}
+          reset={reset}
+          bindings={bindings}
+        />
 
         <CounterCard
           kind="orders"
@@ -48,6 +123,7 @@ export default function App() {
           value={orders.value}
           onChange={orders.change}
           onReset={orders.reset}
+          bindings={bindings}
         />
 
         <CounterCard
@@ -57,6 +133,7 @@ export default function App() {
           value={disputes.value}
           onChange={disputes.change}
           onReset={disputes.reset}
+          bindings={bindings}
         />
 
         <CounterCard
@@ -66,15 +143,31 @@ export default function App() {
           value={emails.value}
           onChange={emails.change}
           onReset={emails.reset}
+          bindings={bindings}
         />
 
-        <UpdatedOrdersCard
-          success={updatedOrdersSuccess}
-          failed={updatedOrdersFailed}
-          onReset={() => {
-            updatedOrdersSuccess.reset()
-            updatedOrdersFailed.reset()
+        <CurrentEmailsCard
+          value={currentEmails.value}
+          onChange={currentEmails.change}
+          onSet={currentEmails.set}
+          onReset={currentEmails.reset}
+          bindings={bindings}
+        />
+
+        <ShortcutsCard
+          detailsRef={shortcutsRef}
+          bindings={bindings}
+          overrides={overrides}
+          recordingId={recordingId}
+          recordingToken={recordingToken}
+          onStartRecording={startRecording}
+          onCancelRecording={() => setRecordingId(null)}
+          onAssign={(id, binding) => {
+            assign(id, binding)
+            setRecordingId(null)
           }}
+          onReset={resetBinding}
+          onResetAll={resetAll}
         />
 
         <p className="save-note">Saved automatically on this device.</p>

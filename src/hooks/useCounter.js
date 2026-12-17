@@ -3,7 +3,9 @@ import { usePersistentState } from './usePersistentState'
 const MAX_COUNT = 9999
 
 function clamp(count) {
-  return Math.min(MAX_COUNT, Math.max(0, Math.trunc(count)))
+  const number = Number(count)
+  if (!Number.isFinite(number)) return 0
+  return Math.min(MAX_COUNT, Math.max(0, Math.trunc(number)))
 }
 
 // Older versions saved `{ date, value }` and reset every midnight. The date is
@@ -27,9 +29,14 @@ export function useCounter(key) {
     setStored((current) => clamp(readCount(current) + delta))
   }
 
+  // Jump straight to a typed value, e.g. from the editable Current Emails count.
+  function set(next) {
+    setStored(clamp(next))
+  }
+
   function reset() {
     setStored(0)
   }
 
-  return { value, change, reset }
+  return { value, change, set, reset }
 }

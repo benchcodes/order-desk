@@ -6,21 +6,58 @@ A single-page React tracker with a timer and activity counters, stacked top to b
 2. **Orders** — a big counter with minus and plus buttons.
 3. **Disputes** — another counter with minus and plus buttons.
 4. **Emails Followed Up** — a counter for email follow-ups.
-5. **Updated Orders** — independent Success and Failed counters.
+5. **Current Emails** — a counter for emails currently in progress; use − / +
+   or click the number and type a value.
 
-No tabs, no lists, no customer data. Just a simple personal tracker.
+No tabs, no customer data. Just a simple personal tracker.
 
 ## Features
 
 - Timer keeps running if you reload or switch tabs.
 - All counters save automatically and keep their value until you clear them.
-  Nothing resets at midnight. Each counter card has a **Reset** link; the
-  Updated Orders card resets both outcome counts together.
+  Nothing resets at midnight. Each counter card has a **Reset** link.
+- Current Emails works like the other counters, and its number is editable:
+  click it, type digits, and press Enter or click away. Arrow up/down step it by
+  one while the field is focused. Minus stays disabled at 0.
 - Minus is disabled at 0, so counters never go negative.
 - Dark theme by default with soft indigo and rose accents.
 - Responsive layout: large touch targets on phones and a centered card stack on
   desktop.
 - Everything is stored locally in `localStorage` — nothing leaves your device.
+- Full keyboard control — see below.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `Space` | Start or pause the timer |
+| `Shift` + `Space` | Reset the timer |
+| `1` / `Shift` + `1` | Orders +1 / −1 |
+| `2` / `Shift` + `2` | Disputes +1 / −1 |
+| `3` / `Shift` + `3` | Emails followed up +1 / −1 |
+| `4` / `Shift` + `4` | Current emails +1 / −1 |
+| `?` | Show or hide the shortcut list |
+
+Hold a number key to count up quickly. The Reset buttons stay mouse/tap only so
+a stray keypress can never wipe a count. Shortcuts are ignored while typing in
+the Current Emails number field, and combos that include Ctrl, Cmd or Alt only
+fire when that is how you bound them, so browser shortcuts keep working.
+
+### Changing the shortcuts
+
+The **Keyboard shortcuts** list starts open at the bottom of the page. Click
+any shortcut row (or any key chip shown on a card), then press the new combo.
+
+- The shortcut list opens and starts listening as soon as you click a key chip
+  on a card, without triggering that card's button.
+- A modified shortcut shows a small reset icon next to it; **Reset all** at the
+  bottom of the list restores every default.
+- If a combo is already taken, the list says which action uses it and keeps
+  waiting — press another combo or `Esc` to cancel.
+- `Esc` always cancels recording. Combos the browser reserves for itself (such
+  as `Ctrl+W` or `Ctrl+T`) cannot be captured or intercepted.
+- Custom bindings are saved under `orderdesk.hotkeys.v1` in `localStorage` and
+  stay in sync across tabs. Keys shown on the buttons and cards update to match.
 
 ## Getting started
 
@@ -43,9 +80,9 @@ npm run preview
 
 ```
 src/
-  components/   TimerCard, CounterCard, icons
-  hooks/        timer, daily counters, localStorage state
-  lib/          time and date formatting
+  components/   TimerCard, CounterCard, CurrentEmailsCard, shortcuts list, icons
+  hooks/        timer, daily counters, localStorage state, hotkeys + bindings
+  lib/          time and date formatting, shortcut definitions
   App.jsx       single-page layout
   index.css     styles and responsive rules
 ```
@@ -54,8 +91,9 @@ src/
 
 - Counts never reset on their own, including when the clock passes midnight.
   To clear a count, use the Reset link on its card.
-- Counts are written to `localStorage` the moment you tap + or −, so closing the
-  page right after a tap cannot lose them.
+- Counts are written to `localStorage` the moment they change — a + / − tap, a
+  typed Current Emails value or a hotkey — so closing the page right after
+  cannot lose anything.
 - Multiple tabs stay in sync; a second tab can no longer roll a newer count back.
 - The dev server is pinned to `http://localhost:5173` (`strictPort: true`).
   Browsers store data per address, so open the app from that exact address,

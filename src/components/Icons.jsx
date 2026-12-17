@@ -117,3 +117,12 @@ export function IconCalendar(props) {
     </Svg>
   )
 }
+
+export function IconEdit(props) {
+  return (
+    <Svg {...props}>
+      <path d="M4 20l1.2-4.6L16.4 4.2a1.6 1.6 0 0 1 2.3 0l1.1 1.1a1.6 1.6 0 0 1 0 2.3L8.6 18.8 4 20Z" />
+      <path d="m14.8 5.8 3.4 3.4" />
+    </Svg>
+  )
+}

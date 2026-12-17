@@ -1,3 +1,5 @@
+import { bindingAria } from '../lib/shortcuts'
+import Keys from './Keys'
 import { IconMinus, IconPlus } from './Icons'
 
 export default function CounterCard({
@@ -7,10 +9,13 @@ export default function CounterCard({
   value,
   onChange,
   onReset,
+  bindings,
 }) {
   const isOrders = kind === 'orders'
   const toneClass =
     kind === 'orders' ? 'tone-indigo' : kind === 'emails' ? 'tone-cyan' : 'tone-rose'
+  const plusBinding = bindings[`${kind}-plus`]
+  const minusBinding = bindings[`${kind}-minus`]
 
   return (
     <section
@@ -25,7 +30,14 @@ export default function CounterCard({
             <h2 className="card-title" id={`${kind}-title`}>
               {title}
             </h2>
-            <p className="card-sub">Tap − or + to update the count.</p>
+            <p className="card-sub">
+              Tap − or + to update the count.
+              <span className="keys-hint">
+                {' '}
+                Or press <Keys binding={plusBinding} shortcutId={`${kind}-plus`} /> to add and{' '}
+                <Keys binding={minusBinding} shortcutId={`${kind}-minus`} /> to subtract.
+              </span>
+            </p>
           </div>
         </div>
         <button
@@ -45,6 +57,7 @@ export default function CounterCard({
           onClick={() => onChange(-1)}
           disabled={value <= 0}
           aria-label={`Decrease ${title.toLowerCase()} count`}
+          aria-keyshortcuts={bindingAria(minusBinding)}
         >
           <IconMinus size={28} />
         </button>
@@ -59,6 +72,7 @@ export default function CounterCard({
           className="counter-btn counter-plus"
           onClick={() => onChange(1)}
           aria-label={`Increase ${title.toLowerCase()} count`}
+          aria-keyshortcuts={bindingAria(plusBinding)}
         >
           <IconPlus size={28} />
         </button>
